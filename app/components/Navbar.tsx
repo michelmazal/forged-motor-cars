@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { Menu, X, Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -11,8 +10,8 @@ const navigation = [
   { name: "Inventory", href: "/inventory" },
   { name: "Consignment", href: "/consignment" },
   { name: "Find My Car", href: "/find-my-car" },
-  { name: "About Us", href: "/about-us" },
-  { name: "Meet the Team", href: "/meet-the-team" },
+  { name: "About", href: "/about-us" },
+  { name: "Contact", href: "/contact" },
 ]
 
 export default function Navbar() {
@@ -37,15 +36,15 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <Image
-              src="https://cdn.prod.website-files.com/69af5b1342cfb8fbbc6467e2/69b04ccd9fc982542934265e_ForgedMotorCars%20LOGO.png"
-              alt="Forged Motor Cars"
-              width={160}
-              height={50}
-              className="h-12 w-auto"
-              priority
-            />
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="relative">
+              <div className="w-10 h-10 border border-gold/50 flex items-center justify-center group-hover:border-gold transition-colors duration-300">
+                <span className="text-gold font-serif text-xl font-bold">F</span>
+              </div>
+            </div>
+            <span className="text-foreground font-serif text-xl tracking-wider hidden sm:block">
+              FORGED
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -70,9 +69,9 @@ export default function Navbar() {
               <Phone className="w-4 h-4" />
               <span className="text-sm">(817) 606-7537</span>
             </Link>
-            <Link href="sms:+18176067537">
+            <Link href="/contact">
               <Button className="bg-gold text-gold-foreground hover:bg-gold/90 rounded-none px-6">
-                Text Us
+                Contact Us
               </Button>
             </Link>
           </div>
@@ -118,9 +117,9 @@ export default function Navbar() {
               <Phone className="w-4 h-4" />
               <span className="text-sm">(817) 606-7537</span>
             </Link>
-            <Link href="sms:+18176067537">
+            <Link href="/contact">
               <Button className="bg-gold text-gold-foreground hover:bg-gold/90 rounded-none w-full">
-                Text Us
+                Contact Us
               </Button>
             </Link>
           </div>
