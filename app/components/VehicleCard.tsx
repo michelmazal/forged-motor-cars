@@ -1,7 +1,11 @@
+"use client"
+
 import Link from "next/link"
 import Image from "next/image"
+import { useState } from "react"
 import { ArrowUpRight } from "lucide-react"
 import { urlFor } from "@/sanity/lib/image"
+import { cn } from "@/lib/utils"
 
 type VehicleCardProps = {
   vehicle: {
@@ -15,85 +19,86 @@ type VehicleCardProps = {
     mileage: number
     bodyStyle?: string
     drivetrain?: string
+    available?: boolean
+    featured?: boolean
     image?: any
   }
 }
 
 export default function VehicleCard({ vehicle }: VehicleCardProps) {
+  const [hovered, setHovered] = useState(false)
   const imageUrl = vehicle.image
-    ? urlFor(vehicle.image).width(800).height(600).url()
+    ? urlFor(vehicle.image).width(800).height(500).url()
     : null
+
+  const badge = vehicle.available === false ? "Sold" : vehicle.featured ? "Featured" : null
 
   return (
     <Link
       href={`/inventory/${vehicle.slug.current}`}
-      className="group block bg-card border border-border overflow-hidden hover:border-gold/40 transition-all duration-500 card-hover"
+      className="group relative bg-card overflow-hidden card-hover cursor-pointer block"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       {/* Image */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+      <div className="relative aspect-[16/10] overflow-hidden">
         {imageUrl ? (
           <Image
             src={imageUrl}
             alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
             fill
-            className="object-cover group-hover:scale-105 transition-transform duration-700"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm">
+          <div className="absolute inset-0 bg-card flex items-center justify-center text-muted-foreground text-sm">
             No image
           </div>
         )}
-        {/* Overlay on hover */}
-        <div className="absolute inset-0 bg-background/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-        <div className="absolute top-4 right-4 w-10 h-10 bg-gold text-gold-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-x-2 group-hover:translate-x-0">
-          <ArrowUpRight className="w-5 h-5" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+
+        {/* Badge */}
+        {badge && (
+          <div className={cn(
+            "absolute top-4 left-4 px-3 py-1 text-xs uppercase tracking-wider font-medium",
+            badge === "Sold"
+              ? "bg-destructive text-destructive-foreground"
+              : "bg-gold text-gold-foreground"
+          )}>
+            {badge}
+          </div>
+        )}
+
+        {/* Hover arrow */}
+        <div className={cn(
+          "absolute top-4 right-4 transition-all duration-300",
+          hovered ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"
+        )}>
+          <div className="w-9 h-9 rounded-full bg-foreground/90 flex items-center justify-center">
+            <ArrowUpRight className="w-4 h-4 text-background" />
+          </div>
         </div>
       </div>
 
       {/* Info */}
       <div className="p-6">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-muted-foreground text-xs tracking-wider">{vehicle.year}</span>
-          <span className="text-muted-foreground/40 text-xs">·</span>
-          <span className="text-muted-foreground text-xs tracking-wider uppercase">{vehicle.make}</span>
-        </div>
+        <p className="text-muted-foreground text-sm mb-1">{vehicle.year}</p>
+        <h3 className="font-serif text-2xl text-foreground mb-2">
+          {vehicle.make} {vehicle.model}
+          {vehicle.trim && <span className="text-muted-foreground ml-2 text-lg">{vehicle.trim}</span>}
+        </h3>
+        <p className="text-gold text-xl font-medium">
+          ${vehicle.price?.toLocaleString()}
+        </p>
 
-        <h3 className="font-serif text-2xl text-foreground leading-tight">{vehicle.model}</h3>
-
-        {vehicle.trim && (
-          <p className="text-muted-foreground text-xs tracking-wider uppercase mt-1">{vehicle.trim}</p>
-        )}
-
-        <div className="flex gap-4 mt-4 pt-4 border-t border-border">
-          <div>
-            <p className="text-foreground text-sm font-medium">{vehicle.mileage.toLocaleString()}</p>
-            <p className="text-muted-foreground text-[10px] tracking-wider uppercase">Miles</p>
-          </div>
-          {vehicle.bodyStyle && (
-            <div>
-              <p className="text-foreground text-sm font-medium">{vehicle.bodyStyle}</p>
-              <p className="text-muted-foreground text-[10px] tracking-wider uppercase">Body</p>
-            </div>
-          )}
-          {vehicle.drivetrain && (
-            <div>
-              <p className="text-foreground text-sm font-medium">{vehicle.drivetrain}</p>
-              <p className="text-muted-foreground text-[10px] tracking-wider uppercase">Drive</p>
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between mt-4">
-          <div className="flex items-baseline gap-0.5">
-            <span className="text-gold text-sm">$</span>
-            <span className="text-gold text-xl font-serif font-semibold">
-              {vehicle.price.toLocaleString()}
-            </span>
-          </div>
-          <span className="text-xs tracking-widest uppercase text-muted-foreground group-hover:text-gold transition-colors">
-            View Details →
-          </span>
+        {/* Specs */}
+        <div className={cn(
+          "flex flex-wrap gap-5 mt-5 pt-5 border-t border-border transition-opacity duration-300",
+          hovered ? "opacity-100" : "opacity-60"
+        )}>
+          <span className="text-muted-foreground text-sm">{vehicle.mileage?.toLocaleString()} mi</span>
+          {vehicle.drivetrain && <span className="text-muted-foreground text-sm">{vehicle.drivetrain}</span>}
+          {vehicle.bodyStyle && <span className="text-muted-foreground text-sm">{vehicle.bodyStyle}</span>}
         </div>
       </div>
     </Link>

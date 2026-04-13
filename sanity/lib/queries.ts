@@ -23,10 +23,9 @@ export const ALL_VEHICLES_QUERY = defineQuery(`
 `)
 
 export const FEATURED_VEHICLES_QUERY = defineQuery(`
-  *[_type == "vehicle" && featured == true] | order(_createdAt desc) [0...3] {
+  *[_type == "vehicle" && featured == true] | order(_createdAt desc) [0...4] {
     _id,
     slug,
-    stockNumber,
     year,
     make,
     model,
@@ -35,6 +34,8 @@ export const FEATURED_VEHICLES_QUERY = defineQuery(`
     mileage,
     bodyStyle,
     drivetrain,
+    available,
+    featured,
     "image": images[0]
   }
 `)

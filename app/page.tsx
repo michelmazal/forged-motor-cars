@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowRight, ChevronDown } from "lucide-react"
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
-import VehicleCard from "./components/VehicleCard"
+import { cn } from "@/lib/utils"
+import { urlFor } from "@/sanity/lib/image"
 import { client } from "@/sanity/lib/client"
 import { FEATURED_VEHICLES_QUERY } from "@/sanity/lib/queries"
 
@@ -56,6 +57,7 @@ function AnimatedCounter({ value, prefix = "", suffix = "" }: { value: number; p
 
 export default function HomePage() {
   const [featuredVehicles, setFeaturedVehicles] = useState<any[]>([])
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
@@ -89,13 +91,13 @@ export default function HomePage() {
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 w-full">
           <div className="max-w-3xl">
-            <div className="animate-fade-up opacity-0" style={{ animationDelay: "200ms", animationFillMode: "forwards" }}>
+            <div className="animate-fade-up" style={{ animationDelay: "200ms" }}>
               <span className="inline-block text-muted-foreground text-sm tracking-[0.3em] uppercase mb-6">
                 Irving, Texas &middot; Est. 2026
               </span>
             </div>
 
-            <h1 className="animate-fade-up opacity-0" style={{ animationDelay: "400ms", animationFillMode: "forwards" }}>
+            <h1 className="animate-fade-up" style={{ animationDelay: "400ms" }}>
               <span className="block font-serif text-5xl md:text-7xl lg:text-8xl text-foreground leading-[1.1] mb-2">
                 Precision
               </span>
@@ -107,14 +109,14 @@ export default function HomePage() {
               </span>
             </h1>
 
-            <p className="mt-8 text-lg md:text-xl text-muted-foreground max-w-xl leading-relaxed animate-fade-up opacity-0"
-              style={{ animationDelay: "600ms", animationFillMode: "forwards" }}>
+            <p className="mt-8 text-lg md:text-xl text-muted-foreground max-w-xl leading-relaxed animate-fade-up"
+              style={{ animationDelay: "600ms" }}>
               Every vehicle in our collection is hand-selected for those who refuse to settle.
               No pressure. No hidden fees. Just the right car.
             </p>
 
-            <div className="mt-10 flex flex-col sm:flex-row gap-4 animate-fade-up opacity-0"
-              style={{ animationDelay: "800ms", animationFillMode: "forwards" }}>
+            <div className="mt-10 flex flex-col sm:flex-row gap-4 animate-fade-up"
+              style={{ animationDelay: "800ms" }}>
               <Link href="/inventory">
                 <Button size="lg" className="bg-gold text-gold-foreground hover:bg-gold/90 rounded-none px-8 py-6 text-base group w-full sm:w-auto">
                   View Inventory
@@ -128,8 +130,8 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-16 flex flex-wrap gap-8 md:gap-12 animate-fade-up opacity-0"
-              style={{ animationDelay: "1000ms", animationFillMode: "forwards" }}>
+            <div className="mt-16 flex flex-wrap gap-8 md:gap-12 animate-fade-up"
+              style={{ animationDelay: "1000ms" }}>
               {[
                 { value: "500+", label: "Vehicles Sold" },
                 { value: "$0", label: "Hidden Fees" },
@@ -197,10 +199,92 @@ export default function HomePage() {
           </div>
 
           {featuredVehicles && featuredVehicles.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {featuredVehicles.map((vehicle: any) => (
-                <VehicleCard key={vehicle._id} vehicle={vehicle} />
-              ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+              {featuredVehicles.map((vehicle: any, index: number) => {
+                const imageUrl = vehicle.image
+                  ? urlFor(vehicle.image).width(index === 0 ? 1400 : 800).height(index === 0 ? 600 : 500).url()
+                  : null
+
+                const badge = vehicle.available === false
+                  ? "Sold"
+                  : vehicle.badge || (vehicle.featured ? "Featured" : null)
+
+                return (
+                  <Link
+                    key={vehicle._id}
+                    href={`/inventory/${vehicle.slug.current}`}
+                    className={cn(
+                      "group relative bg-card overflow-hidden card-hover cursor-pointer block",
+                      index === 0 && "md:col-span-2"
+                    )}
+                    onMouseEnter={() => setHoveredId(vehicle._id)}
+                    onMouseLeave={() => setHoveredId(null)}
+                  >
+                    {/* Image */}
+                    <div className={cn(
+                      "relative overflow-hidden",
+                      index === 0 ? "aspect-[21/9]" : "aspect-[16/10]"
+                    )}>
+                      {imageUrl ? (
+                        <Image
+                          src={imageUrl}
+                          alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
+                          fill
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
+                          sizes={index === 0 ? "100vw" : "50vw"}
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-card" />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+
+                      {/* Badge */}
+                      {badge && (
+                        <div className={cn(
+                          "absolute top-4 left-4 px-3 py-1 text-xs uppercase tracking-wider font-medium",
+                          badge === "Sold"
+                            ? "bg-destructive text-destructive-foreground"
+                            : "bg-gold text-gold-foreground"
+                        )}>
+                          {badge}
+                        </div>
+                      )}
+
+                      {/* Hover arrow */}
+                      <div className={cn(
+                        "absolute top-4 right-4 transition-all duration-300",
+                        hoveredId === vehicle._id ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"
+                      )}>
+                        <div className="w-9 h-9 rounded-full bg-foreground/90 flex items-center justify-center">
+                          <ArrowUpRight className="w-4 h-4 text-background" />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Info */}
+                    <div className="p-6 lg:p-8">
+                      <p className="text-muted-foreground text-sm mb-1">{vehicle.year}</p>
+                      <h3 className="font-serif text-2xl lg:text-3xl text-foreground mb-2">
+                        {vehicle.make} {vehicle.model}
+                        {vehicle.trim && <span className="text-muted-foreground ml-2 text-xl">{vehicle.trim}</span>}
+                      </h3>
+                      <p className="text-gold text-xl lg:text-2xl font-medium">
+                        ${vehicle.price?.toLocaleString()}
+                      </p>
+
+                      {/* Specs */}
+                      <div className={cn(
+                        "flex flex-wrap gap-6 mt-6 pt-6 border-t border-border transition-opacity duration-300",
+                        hoveredId === vehicle._id ? "opacity-100" : "opacity-60"
+                      )}>
+                        <span className="text-muted-foreground text-sm">{vehicle.mileage?.toLocaleString()} mi</span>
+                        {vehicle.drivetrain && <span className="text-muted-foreground text-sm">{vehicle.drivetrain}</span>}
+                        {vehicle.bodyStyle && <span className="text-muted-foreground text-sm">{vehicle.bodyStyle}</span>}
+                      </div>
+                    </div>
+                  </Link>
+                )
+              })}
             </div>
           ) : (
             <div className="text-center py-20 border border-border">
