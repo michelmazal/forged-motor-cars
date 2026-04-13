@@ -1,5 +1,5 @@
-import Navbar from "@/app/components/Navbar";
-import Footer from "@/app/components/Footer";
+import Navbar from "@/app/components/Navbar"
+import Footer from "@/app/components/Footer"
 
 const sections = [
   {
@@ -7,7 +7,7 @@ const sections = [
     title: "Information We Collect",
     content: (
       <>
-        <p>Forged Motor Cars ("we," "us," or "our") collects information you provide directly to us when you fill out a form, contact us, or interact with our website. This may include your name, email address, phone number, and vehicle information.</p>
+        <p>Forged Motor Cars (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;) collects information you provide directly to us when you fill out a form, contact us, or interact with our website. This may include your name, email address, phone number, and vehicle information.</p>
         <p>We also automatically collect certain information when you visit our website, including your IP address, browser type, referring URLs, and pages viewed.</p>
       </>
     ),
@@ -69,7 +69,7 @@ const sections = [
       </>
     ),
   },
-];
+]
 
 export default function PrivacyPolicyPage() {
   return (
@@ -77,34 +77,34 @@ export default function PrivacyPolicyPage() {
       <Navbar />
 
       {/* Hero */}
-      <section className="bg-surface border-b border-line pt-28 pb-12 px-6 lg:px-20">
-        <div className="max-w-[1400px] mx-auto">
-          <p className="text-gold text-xs font-body tracking-widest uppercase mb-3">Legal</p>
-          <h1 className="font-heading text-[clamp(2.5rem,5vw,4rem)] text-cream font-light mb-2">
-            Privacy <em className="text-gold italic">Policy</em>
+      <section className="pt-32 pb-16 px-6 bg-card border-b border-border">
+        <div className="max-w-7xl mx-auto">
+          <span className="text-gold text-sm tracking-[0.3em] uppercase mb-4 block">Legal</span>
+          <h1 className="font-serif text-5xl md:text-6xl text-foreground mb-3">
+            Privacy <span className="text-muted-foreground italic">Policy</span>
           </h1>
-          <p className="text-muted font-body text-xs tracking-wider">Last updated: April 2026</p>
+          <p className="text-muted-foreground text-sm tracking-wider">Last updated: April 2026</p>
         </div>
       </section>
 
-      {/* Body — sidebar nav + content */}
-      <section className="bg-bg py-20 px-6 lg:px-20">
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-20">
-          {/* Sidebar nav */}
+      {/* Body */}
+      <section className="py-20 px-6">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-20">
+          {/* Sidebar */}
           <div className="hidden lg:block">
-            <p className="text-muted text-[9px] font-body tracking-widest uppercase mb-4">Contents</p>
+            <p className="text-muted-foreground text-xs uppercase tracking-widest mb-4">Contents</p>
             {sections.map((s, i) => (
               <a key={s.id} href={`#${s.id}`}
-                className={`block font-body text-sm py-2.5 border-b border-line transition-colors hover:text-gold ${i === 0 ? "text-gold" : "text-muted"}`}>
+                className={`block text-sm py-2.5 border-b border-border transition-colors hover:text-gold ${i === 0 ? "text-gold" : "text-muted-foreground"}`}>
                 {s.title}
               </a>
             ))}
           </div>
 
           {/* Content */}
-          <div className="[&_h2]:font-heading [&_h2]:text-3xl [&_h2]:text-cream [&_h2]:font-light [&_h2]:mb-4 [&_h2]:mt-12 [&_h2]:pt-12 [&_h2]:border-t [&_h2]:border-line [&_p]:text-muted [&_p]:font-body [&_p]:text-sm [&_p]:leading-relaxed [&_p]:mb-4 [&_ul]:pl-5 [&_ul]:mb-4 [&_li]:text-muted [&_li]:font-body [&_li]:text-sm [&_li]:leading-relaxed [&_li]:mb-2">
+          <div className="[&_h2]:font-serif [&_h2]:text-3xl [&_h2]:text-foreground [&_h2]:font-light [&_h2]:mb-4 [&_h2]:mt-12 [&_h2]:pt-12 [&_h2]:border-t [&_h2]:border-border [&_p]:text-muted-foreground [&_p]:text-sm [&_p]:leading-relaxed [&_p]:mb-4 [&_ul]:pl-5 [&_ul]:mb-4 [&_li]:text-muted-foreground [&_li]:text-sm [&_li]:leading-relaxed [&_li]:mb-2">
             {sections.map((section, i) => (
-              <div key={section.id} id={section.id} className={i === 0 ? "" : ""}>
+              <div key={section.id} id={section.id}>
                 <h2 className={i === 0 ? "!mt-0 !pt-0 !border-t-0" : ""}>{section.title}</h2>
                 {section.content}
               </div>
@@ -115,5 +115,5 @@ export default function PrivacyPolicyPage() {
 
       <Footer />
     </>
-  );
+  )
 }

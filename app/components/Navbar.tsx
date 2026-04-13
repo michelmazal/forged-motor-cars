@@ -1,97 +1,131 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import { useState, useEffect } from "react"
+import Link from "next/link"
+import Image from "next/image"
+import { Menu, X, Phone } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
-const navLinks = [
-  { label: "Inventory", href: "/inventory" },
-  { label: "Consignment", href: "/consignment" },
-  { label: "Find My Car", href: "/find-my-car" },
-  { label: "About Us", href: "/about-us" },
-  { label: "Meet the Team", href: "/meet-the-team" },
-];
+const navigation = [
+  { name: "Inventory", href: "/inventory" },
+  { name: "Consignment", href: "/consignment" },
+  { name: "Find My Car", href: "/find-my-car" },
+  { name: "About Us", href: "/about-us" },
+  { name: "Meet the Team", href: "/meet-the-team" },
+]
 
 export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 50)
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
 
   return (
-    <>
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-bg/90 backdrop-blur-sm border-b border-line">
-        <div className="max-w-[1400px] mx-auto px-6 flex items-center justify-between h-16">
+    <header
+      className={cn(
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
+        isScrolled
+          ? "bg-background/95 backdrop-blur-md border-b border-border"
+          : "bg-transparent"
+      )}
+    >
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <Link href="/" className="flex-shrink-0">
+          <Link href="/" className="flex items-center">
             <Image
               src="https://cdn.prod.website-files.com/69af5b1342cfb8fbbc6467e2/69b04ccd9fc982542934265e_ForgedMotorCars%20LOGO.png"
               alt="Forged Motor Cars"
-              width={78}
-              height={40}
+              width={160}
+              height={50}
               className="h-12 w-auto"
+              priority
             />
           </Link>
 
-          {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-8">
+            {navigation.map((item) => (
               <Link
-                key={link.href}
-                href={link.href}
-                className="text-muted hover:text-cream text-xs tracking-widest uppercase transition-colors font-body"
+                key={item.name}
+                href={item.href}
+                className="text-muted-foreground hover:text-foreground text-sm tracking-wide uppercase transition-colors duration-300 line-animate"
               >
-                {link.label}
+                {item.name}
               </Link>
             ))}
+          </nav>
+
+          {/* CTA */}
+          <div className="hidden lg:flex items-center gap-4">
+            <Link
+              href="tel:+18176067537"
+              className="flex items-center gap-2 text-muted-foreground hover:text-gold transition-colors duration-300"
+            >
+              <Phone className="w-4 h-4" />
+              <span className="text-sm">(817) 606-7537</span>
+            </Link>
+            <Link href="sms:+18176067537">
+              <Button className="bg-gold text-gold-foreground hover:bg-gold/90 rounded-none px-6">
+                Text Us
+              </Button>
+            </Link>
           </div>
 
-          {/* Right side */}
-          <div className="flex items-center gap-4">
-            <a
-              href="sms:+18176067537"
-              className="hidden md:flex items-center border border-gold text-gold text-xs tracking-widest uppercase px-4 py-2 hover:bg-gold hover:text-bg transition-colors font-body"
-            >
-              Text Us
-            </a>
-
-            {/* Hamburger */}
-            <button
-              className="flex flex-col gap-1.5 p-2 md:hidden"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-            >
-              <span className="block w-6 h-px bg-cream" />
-              <span className="block w-6 h-px bg-cream" />
-              <span className="block w-6 h-px bg-cream" />
-            </button>
-          </div>
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="lg:hidden text-foreground p-2"
+            aria-label="Toggle menu"
+          >
+            {isMobileMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
+          </button>
         </div>
-      </nav>
+      </div>
 
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-[100] bg-bg flex flex-col">
-          <div className="flex justify-end p-6">
-            <button
-              onClick={() => setMobileOpen(false)}
-              className="text-cream text-2xl font-body"
-              aria-label="Close menu"
+      {/* Mobile Menu */}
+      <div
+        className={cn(
+          "lg:hidden absolute top-full left-0 right-0 bg-background/98 backdrop-blur-md border-b border-border transition-all duration-300 overflow-hidden",
+          isMobileMenuOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"
+        )}
+      >
+        <nav className="flex flex-col px-6 py-4">
+          {navigation.map((item) => (
+            <Link
+              key={item.name}
+              href={item.href}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="text-muted-foreground hover:text-foreground py-3 text-sm tracking-wide uppercase transition-colors duration-300 border-b border-border/50 last:border-0"
             >
-              ✕
-            </button>
+              {item.name}
+            </Link>
+          ))}
+          <div className="pt-4 flex flex-col gap-3">
+            <Link
+              href="tel:+18176067537"
+              className="flex items-center gap-2 text-muted-foreground py-2"
+            >
+              <Phone className="w-4 h-4" />
+              <span className="text-sm">(817) 606-7537</span>
+            </Link>
+            <Link href="sms:+18176067537">
+              <Button className="bg-gold text-gold-foreground hover:bg-gold/90 rounded-none w-full">
+                Text Us
+              </Button>
+            </Link>
           </div>
-          <div className="flex flex-col items-center justify-center flex-1 gap-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="font-display text-4xl tracking-widest text-cream hover:text-gold transition-colors"
-              >
-                {link.label.toUpperCase()}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-    </>
-  );
+        </nav>
+      </div>
+    </header>
+  )
 }

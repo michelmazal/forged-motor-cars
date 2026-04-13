@@ -1,22 +1,77 @@
-import Link from "next/link";
-import { client } from "@/sanity/lib/client";
-import { FEATURED_VEHICLES_QUERY } from "@/sanity/lib/queries";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
-import VehicleCard from "./components/VehicleCard";
+"use client"
 
-const BRANDS = ["BMW", "MERCEDES-BENZ", "PORSCHE", "LEXUS", "AUDI", "TESLA", "CADILLAC"];
+import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
+import Image from "next/image"
+import { ArrowRight, ChevronDown } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import Navbar from "./components/Navbar"
+import Footer from "./components/Footer"
+import VehicleCard from "./components/VehicleCard"
+import { client } from "@/sanity/lib/client"
+import { FEATURED_VEHICLES_QUERY } from "@/sanity/lib/queries"
 
-export default async function HomePage() {
-  const featuredVehicles = await client.fetch(FEATURED_VEHICLES_QUERY);
+const BRANDS = [
+  "BMW", "MERCEDES-BENZ", "PORSCHE", "LEXUS", "AUDI",
+  "TESLA", "CADILLAC", "LAND ROVER", "FERRARI", "LAMBORGHINI",
+]
+
+function AnimatedCounter({ value, prefix = "", suffix = "" }: { value: number; prefix?: string; suffix?: string }) {
+  const [count, setCount] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  const [hasAnimated, setHasAnimated] = useState(false)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated) {
+          setHasAnimated(true)
+          const duration = 2000
+          const steps = 60
+          const increment = value / steps
+          let current = 0
+          const timer = setInterval(() => {
+            current += increment
+            if (current >= value) {
+              setCount(value)
+              clearInterval(timer)
+            } else {
+              setCount(Math.floor(current))
+            }
+          }, duration / steps)
+        }
+      },
+      { threshold: 0.5 }
+    )
+    if (ref.current) observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [value, hasAnimated])
+
+  return (
+    <div ref={ref} className="text-4xl lg:text-5xl font-serif text-gold">
+      {prefix}{count}{suffix}
+    </div>
+  )
+}
+
+export default function HomePage() {
+  const [featuredVehicles, setFeaturedVehicles] = useState<any[]>([])
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    client.fetch(FEATURED_VEHICLES_QUERY).then(setFeaturedVehicles)
+    if (videoRef.current) videoRef.current.playbackRate = 0.75
+  }, [])
 
   return (
     <>
       <Navbar />
 
-      {/* Hero */}
-      <section className="relative h-screen min-h-[600px] flex items-end pb-20">
+      {/* ── Hero ── */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* Video background */}
         <video
+          ref={videoRef}
           autoPlay
           loop
           muted
@@ -29,219 +84,244 @@ export default async function HomePage() {
             type="video/mp4"
           />
         </video>
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/60 to-bg/20" />
-        <div className="relative z-10 max-w-[1400px] mx-auto px-6 w-full">
-          <p className="text-muted text-xs font-body tracking-widest uppercase mb-4">
-            Irving, Texas · Est. 2026
-          </p>
-          <h1 className="font-heading text-[clamp(3rem,8vw,7rem)] leading-[0.9] text-cream mb-6">
-            Precision
-            <br />
-            Curated.
-            <br />
-            <em className="text-gold not-italic">Uncompromised.</em>
-          </h1>
-          <p className="text-muted font-body text-base max-w-md mb-8 leading-relaxed">
-            Every vehicle in our collection is hand-selected for those who refuse to settle.
-            No pressure. No hidden fees. Just the right car.
-          </p>
-          <div className="flex gap-4 flex-wrap">
-            <Link
-              href="/inventory"
-              className="border border-cream text-cream font-body text-xs tracking-widest uppercase px-8 py-3 hover:bg-cream hover:text-bg transition-colors"
-            >
-              View Inventory
-            </Link>
-            <Link
-              href="/find-my-car"
-              className="border border-cream/30 text-cream font-body text-xs tracking-widest uppercase px-8 py-3 hover:border-cream transition-colors"
-            >
-              Find My Car
-            </Link>
-          </div>
-        </div>
-      </section>
+        <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-transparent to-background/40" />
 
-      {/* Brand ticker */}
-      <section className="bg-surface border-y border-line py-5">
-        <div className="flex gap-12 items-center justify-center flex-wrap px-6">
-          {BRANDS.map((brand) => (
-            <span
-              key={brand}
-              className="text-muted font-body text-xs tracking-[0.3em] uppercase whitespace-nowrap"
-            >
-              {brand}
-            </span>
-          ))}
-        </div>
-      </section>
+        <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 w-full">
+          <div className="max-w-3xl">
+            <div className="animate-fade-up opacity-0" style={{ animationDelay: "200ms", animationFillMode: "forwards" }}>
+              <span className="inline-block text-muted-foreground text-sm tracking-[0.3em] uppercase mb-6">
+                Irving, Texas &middot; Est. 2026
+              </span>
+            </div>
 
-      {/* Featured Vehicles */}
-      <section className="py-20 max-w-[1400px] mx-auto px-6">
-        <div className="flex items-end justify-between mb-10">
-          <div>
-            <p className="text-gold text-xs font-body tracking-widest uppercase mb-2">
-              Hand Selected
+            <h1 className="animate-fade-up opacity-0" style={{ animationDelay: "400ms", animationFillMode: "forwards" }}>
+              <span className="block font-serif text-5xl md:text-7xl lg:text-8xl text-foreground leading-[1.1] mb-2">
+                Precision
+              </span>
+              <span className="block font-serif text-5xl md:text-7xl lg:text-8xl text-foreground leading-[1.1] mb-2">
+                Curated.
+              </span>
+              <span className="block font-serif text-5xl md:text-7xl lg:text-8xl text-gradient leading-[1.1]">
+                Uncompromised.
+              </span>
+            </h1>
+
+            <p className="mt-8 text-lg md:text-xl text-muted-foreground max-w-xl leading-relaxed animate-fade-up opacity-0"
+              style={{ animationDelay: "600ms", animationFillMode: "forwards" }}>
+              Every vehicle in our collection is hand-selected for those who refuse to settle.
+              No pressure. No hidden fees. Just the right car.
             </p>
-            <h2 className="font-heading text-[clamp(2.5rem,5vw,4rem)] text-cream leading-tight">
-              Featured
-              <br />
-              Vehicles
-            </h2>
+
+            <div className="mt-10 flex flex-col sm:flex-row gap-4 animate-fade-up opacity-0"
+              style={{ animationDelay: "800ms", animationFillMode: "forwards" }}>
+              <Link href="/inventory">
+                <Button size="lg" className="bg-gold text-gold-foreground hover:bg-gold/90 rounded-none px-8 py-6 text-base group w-full sm:w-auto">
+                  View Inventory
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+              <Link href="/find-my-car">
+                <Button size="lg" variant="outline" className="border-foreground/30 text-foreground hover:bg-foreground/10 rounded-none px-8 py-6 text-base w-full sm:w-auto">
+                  Find My Car
+                </Button>
+              </Link>
+            </div>
+
+            <div className="mt-16 flex flex-wrap gap-8 md:gap-12 animate-fade-up opacity-0"
+              style={{ animationDelay: "1000ms", animationFillMode: "forwards" }}>
+              {[
+                { value: "500+", label: "Vehicles Sold" },
+                { value: "$0", label: "Hidden Fees" },
+                { value: "5+", label: "Platforms" },
+              ].map((stat) => (
+                <div key={stat.label} className="flex flex-col">
+                  <span className="text-3xl md:text-4xl font-serif text-gold">{stat.value}</span>
+                  <span className="text-sm text-muted-foreground uppercase tracking-wide">{stat.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
-          <Link
-            href="/inventory"
-            className="text-muted font-body text-xs tracking-widest uppercase hover:text-cream transition-colors hidden md:block"
-          >
-            View All →
+        </div>
+
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 animate-bounce">
+          <Link href="#inventory" className="flex flex-col items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+            <span className="text-xs uppercase tracking-widest">Scroll</span>
+            <ChevronDown className="w-5 h-5" />
           </Link>
         </div>
-
-        {featuredVehicles && featuredVehicles.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredVehicles.map((vehicle: any) => (
-              <VehicleCard key={vehicle._id} vehicle={vehicle} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-20 border border-line">
-            <p className="text-muted font-body text-sm">
-              No featured vehicles yet — add some in the{" "}
-              <a href="/studio" className="text-gold hover:underline">
-                Sanity Studio
-              </a>
-            </p>
-          </div>
-        )}
       </section>
 
-      {/* Consignment */}
-      <section className="bg-surface border-y border-line py-20">
-        <div className="max-w-[1400px] mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+      {/* ── Brand ticker ── */}
+      <section className="py-12 border-y border-border/50 bg-background/50 backdrop-blur-sm overflow-hidden">
+        <div className="relative">
+          <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-background to-transparent z-10" />
+          <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-background to-transparent z-10" />
+          <div className="flex animate-scroll">
+            <div className="flex shrink-0">
+              {BRANDS.map((brand, i) => (
+                <div key={`a-${i}`} className="flex items-center justify-center px-12 md:px-16">
+                  <span className="text-muted-foreground/60 text-sm md:text-base tracking-[0.2em] uppercase font-medium whitespace-nowrap hover:text-gold transition-colors duration-300 cursor-default">
+                    {brand}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="flex shrink-0" aria-hidden>
+              {BRANDS.map((brand, i) => (
+                <div key={`b-${i}`} className="flex items-center justify-center px-12 md:px-16">
+                  <span className="text-muted-foreground/60 text-sm md:text-base tracking-[0.2em] uppercase font-medium whitespace-nowrap hover:text-gold transition-colors duration-300 cursor-default">
+                    {brand}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Featured Vehicles ── */}
+      <section id="inventory" className="py-24 lg:py-32 bg-background">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-16">
             <div>
-              <p className="text-gold text-xs font-body tracking-widest uppercase mb-4">
-                Consignment Program
+              <span className="text-gold text-sm tracking-[0.3em] uppercase mb-4 block">Our Collection</span>
+              <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-foreground">
+                Featured Vehicles
+              </h2>
+            </div>
+            <Link href="/inventory" className="text-muted-foreground hover:text-gold transition-colors text-sm tracking-wide uppercase flex items-center gap-2 group">
+              View All Inventory
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+
+          {featuredVehicles && featuredVehicles.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {featuredVehicles.map((vehicle: any) => (
+                <VehicleCard key={vehicle._id} vehicle={vehicle} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-20 border border-border">
+              <p className="text-muted-foreground text-sm">
+                No featured vehicles yet — add some in{" "}
+                <a href="/studio" className="text-gold hover:underline">Sanity Studio</a>
               </p>
-              <h2 className="font-heading text-[clamp(3rem,6vw,5.5rem)] text-cream leading-[0.95] mb-1">
-                Sell Smarter.
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ── Consignment Preview ── */}
+      <section className="py-24 lg:py-32 bg-card relative overflow-hidden">
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)`,
+            backgroundSize: "40px 40px",
+          }} />
+        </div>
+
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 relative">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <span className="text-gold text-sm tracking-[0.3em] uppercase mb-4 block">Consignment Program</span>
+              <h2 className="font-serif text-4xl lg:text-5xl xl:text-6xl text-foreground leading-tight mb-6">
+                Sell Smarter.<br />
+                <span className="text-muted-foreground">Earn More.</span>
               </h2>
-              <h2 className="font-heading text-[clamp(3rem,6vw,5.5rem)] text-gold italic leading-[0.95] mb-6">
-                Earn More.
-              </h2>
-              <p className="text-muted font-body text-sm leading-relaxed mb-8">
-                Don't trade it in for less than it's worth. Our consignment program puts you in
+              <p className="text-lg text-muted-foreground leading-relaxed mb-8 max-w-lg">
+                Don&apos;t trade it in for less than it&apos;s worth. Our consignment program puts you in
                 control of the sale price while we handle everything else.
               </p>
-              <div className="flex flex-col gap-3 mb-8">
+              <ul className="space-y-4 mb-10">
                 {[
                   "Professional photography in our facility.",
                   "Listed on CarGurus, Cars.com, Carfax & Autotrader",
                   "We handle all buyer financing",
                   "Serious inquiries only — no tire kickers",
                   "$0 upfront cost to you",
-                ].map((item) => (
-                  <div key={item} className="flex gap-3 items-start">
-                    <span className="text-gold mt-0.5">—</span>
-                    <span className="text-muted font-body text-sm">{item}</span>
-                  </div>
+                ].map((benefit, i) => (
+                  <li key={i} className="flex items-start gap-3 text-muted-foreground">
+                    <span className="text-gold mt-1">—</span>
+                    <span>{benefit}</span>
+                  </li>
                 ))}
-              </div>
-              <Link
-                href="/consignment"
-                className="inline-block border border-gold text-gold font-body text-xs tracking-widest uppercase px-8 py-3 hover:bg-gold hover:text-bg transition-colors"
-              >
-                Learn More
+              </ul>
+              <Link href="/consignment">
+                <Button size="lg" className="bg-gold text-gold-foreground hover:bg-gold/90 rounded-none px-8 py-6 text-base group">
+                  Learn More
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Button>
               </Link>
             </div>
 
-            <div>
-              <div className="grid grid-cols-2 gap-4 mb-8">
-                {[
-                  { value: "$0", label: "upfront cost" },
-                  { value: "100%", label: "secure" },
-                  { value: "5+", label: "platforms" },
-                  { value: "100%", label: "you control price" },
-                ].map((stat) => (
-                  <div key={stat.label} className="border border-line p-6">
-                    <p className="font-heading text-5xl text-gold">{stat.value}</p>
-                    <p className="text-muted font-body text-[10px] tracking-widest uppercase mt-2">
-                      {stat.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <blockquote className="border-l-2 border-gold pl-6 mb-8">
-                <p className="text-muted font-body text-sm italic leading-relaxed">
-                  "Most trade-in offers undervalue your vehicle by thousands. With consignment,
-                  you're in control."
-                </p>
-              </blockquote>
-              <Link
-                href="/consignment"
-                className="inline-block bg-gold text-bg font-body text-xs tracking-widest uppercase px-8 py-3 hover:bg-gold-light transition-colors"
-              >
-                Start Consignment
-              </Link>
+            <div className="grid grid-cols-2 gap-6">
+              {[
+                { value: 0, prefix: "$", suffix: "", label: "upfront cost" },
+                { value: 100, prefix: "", suffix: "%", label: "secure" },
+                { value: 5, prefix: "", suffix: "+", label: "platforms" },
+                { value: 100, prefix: "", suffix: "%", label: "you control price" },
+              ].map((stat) => (
+                <div key={stat.label} className="bg-background/50 border border-border p-8 text-center">
+                  <AnimatedCounter value={stat.value} prefix={stat.prefix} suffix={stat.suffix} />
+                  <p className="text-sm text-muted-foreground uppercase tracking-wider mt-2">{stat.label}</p>
+                </div>
+              ))}
             </div>
+          </div>
+
+          <div className="mt-16 pt-16 border-t border-border">
+            <blockquote className="text-xl lg:text-2xl text-muted-foreground font-serif italic max-w-3xl">
+              &ldquo;Most trade-in offers undervalue your vehicle by thousands. With consignment, you&apos;re in control.&rdquo;
+            </blockquote>
           </div>
         </div>
       </section>
 
-      {/* Why Forged */}
-      <section className="py-20 max-w-[1400px] mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-          <div>
-            <p className="text-gold text-xs font-body tracking-widest uppercase mb-4">
-              Why Forged
-            </p>
-            <h2 className="font-heading text-[clamp(2.5rem,5vw,4rem)] text-cream leading-tight mb-6">
-              A Different Kind
-              <br />
-              of <em className="text-gold italic">Dealership</em>
+      {/* ── Why Forged ── */}
+      <section className="py-24 lg:py-32 bg-background">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="text-gold text-sm tracking-[0.3em] uppercase mb-4 block">Why Forged</span>
+            <h2 className="font-serif text-4xl lg:text-5xl xl:text-6xl text-foreground leading-tight">
+              A Different Kind<br />
+              <span className="text-muted-foreground">of Dealership</span>
             </h2>
-            <p className="text-muted font-body text-sm leading-relaxed mb-8 max-w-md">
+            <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               We built Forged Motor Cars because the traditional dealership experience is broken.
-              Long waits, pressure tactics, and inflated prices have no place here. Every car we
-              sell is hand-selected, transparently priced, and backed by our personal commitment
-              to your satisfaction.
+              Long waits, pressure tactics, and inflated prices have no place here.
             </p>
-            <Link
-              href="/about-us"
-              className="text-muted font-body text-xs tracking-widest uppercase border-b border-muted/30 pb-0.5 hover:text-cream hover:border-cream transition-colors"
-            >
-              Our Story
-            </Link>
           </div>
 
-          <div className="flex flex-col gap-8">
+          <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
             {[
               {
-                num: "01",
+                number: "01",
                 title: "Hand Selected Inventory",
-                desc: "Every vehicle is personally vetted. If it doesn't meet our standards, it doesn't make the lot.",
+                description: "Every vehicle is personally vetted. If it doesn't meet our standards, it doesn't make the lot.",
               },
               {
-                num: "02",
+                number: "02",
                 title: "True Market Pricing",
-                desc: "We research every vehicle thoroughly. You get fair market value — no negotiating required.",
+                description: "We research every vehicle thoroughly. You get fair market value — no negotiating required.",
               },
               {
-                num: "03",
+                number: "03",
                 title: "Professional Photography",
-                desc: "Every car photographed in our climate-controlled facility so you see exactly what you're getting.",
+                description: "Every car photographed in our facility so you see exactly what you're getting.",
               },
-            ].map((pillar) => (
-              <div key={pillar.num} className="flex gap-6 items-start">
-                <span className="font-body text-xs text-muted/40 tracking-widest pt-1 w-6 flex-shrink-0">
-                  {pillar.num}
-                </span>
-                <div>
-                  <h3 className="font-heading text-xl text-cream mb-2 uppercase tracking-wide">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-muted font-body text-sm leading-relaxed">{pillar.desc}</p>
+            ].map((feature) => (
+              <div key={feature.number} className="group relative p-8 lg:p-10 bg-card border border-border hover:border-gold/30 transition-all duration-500">
+                <div className="flex items-center gap-4 mb-6">
+                  <span className="text-gold font-serif text-4xl opacity-30 group-hover:opacity-100 transition-opacity">
+                    {feature.number}
+                  </span>
+                  <div className="h-px flex-1 bg-border group-hover:bg-gold/30 transition-colors" />
                 </div>
+                <h3 className="font-serif text-2xl text-foreground mb-4">{feature.title}</h3>
+                <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
+                <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-gold group-hover:w-full transition-all duration-500" />
               </div>
             ))}
           </div>
@@ -250,5 +330,5 @@ export default async function HomePage() {
 
       <Footer />
     </>
-  );
+  )
 }

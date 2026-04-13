@@ -1,139 +1,148 @@
-import Image from "next/image";
-import Link from "next/link";
-import Navbar from "@/app/components/Navbar";
-import Footer from "@/app/components/Footer";
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
+import Navbar from "@/app/components/Navbar"
+import Footer from "@/app/components/Footer"
+import { Button } from "@/components/ui/button"
+import { ArrowRight, Target, Award, Users, Quote } from "lucide-react"
+import { cn } from "@/lib/utils"
+
+const values = [
+  { icon: Target, title: "Our Mission", description: "To redefine the car buying experience by offering hand-selected vehicles with complete transparency, fair pricing, and exceptional service." },
+  { icon: Award, title: "Our Standards", description: "Every vehicle in our inventory undergoes rigorous inspection. We only accept vehicles that meet our exacting standards for quality and condition." },
+  { icon: Users, title: "Our Promise", description: "No pressure, no hidden fees, no games. Just honest conversations about finding you the perfect vehicle at a fair price." },
+]
+
+const stats = [
+  { value: "500+", label: "Vehicles Sold" },
+  { value: "98%", label: "Customer Satisfaction" },
+  { value: "Irving", label: "Texas Based" },
+  { value: "$0", label: "Hidden Fees" },
+]
 
 export default function AboutUsPage() {
+  const [heroVisible, setHeroVisible] = useState(false)
+  const [valuesVisible, setValuesVisible] = useState(false)
+  const valuesRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    setHeroVisible(true)
+    const observer = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) setValuesVisible(true) },
+      { threshold: 0.2 }
+    )
+    if (valuesRef.current) observer.observe(valuesRef.current)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <>
       <Navbar />
 
-      {/* Hero — 2 column */}
-      <section className="bg-surface border-b border-line">
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 min-h-[600px]">
-          {/* Content */}
-          <div className="px-6 lg:px-20 py-36 flex flex-col justify-center">
-            <p className="text-gold text-xs font-body tracking-widest uppercase mb-4">Our Story</p>
-            <h1 className="font-heading text-[clamp(3rem,7vw,6rem)] text-cream leading-[0.95] mb-6">
-              Built on <em className="text-gold italic">Passion.</em><br />
-              Driven by<br />Integrity.
-            </h1>
-            <p className="text-muted font-body text-base leading-relaxed max-w-md">
-              Forged Motor Cars was founded with one belief: buying a luxury vehicle should feel as
-              premium as the car itself. No games, no pressure, no hidden fees — just honest deals
-              on exceptional automobiles.
-            </p>
-          </div>
-          {/* Image placeholder */}
-          <div className="bg-bg border-l border-line flex items-center justify-center min-h-[300px] lg:min-h-0">
-            <Image
-              src="https://cdn.prod.website-files.com/69af5b1342cfb8fbbc6467e2/69b04ccd9fc982542934265e_ForgedMotorCars%20LOGO.png"
-              alt="Forged Motor Cars"
-              width={160}
-              height={80}
-              className="opacity-10"
-            />
-          </div>
-        </div>
-      </section>
+      <section className="pt-32 pb-24 lg:pb-32">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
 
-      {/* Story + Stats */}
-      <section className="bg-bg border-b border-line py-20 px-6 lg:px-20">
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
-          {/* Text */}
-          <div className="flex flex-col gap-6">
-            <p className="font-heading text-2xl text-cream leading-relaxed font-light">
-              We started Forged Motor Cars because we were tired of the traditional dealership
-              experience — high pressure, inflated prices, and salespeople who didn't actually
-              know the cars they were selling.
-            </p>
-            <p className="text-muted font-body text-sm leading-relaxed">
-              Based in Irving, Texas, we specialize in hand-selected luxury and performance vehicles
-              across the DFW metroplex and beyond. Every car in our inventory is personally inspected,
-              professionally photographed, and priced fairly — no games.
-            </p>
-            <p className="text-muted font-body text-sm leading-relaxed">
-              Our team brings decades of combined experience in the luxury automotive space. We know
-              these cars. We love these cars. And we only sell cars we'd be proud to own ourselves.
-            </p>
+          {/* ── Hero ── */}
+          <div className="grid lg:grid-cols-2 gap-16 items-center mb-32">
+            <div>
+              <span className={cn("text-gold text-sm tracking-[0.3em] uppercase mb-4 block transition-all duration-1000", heroVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8")}>
+                Our Story
+              </span>
+              <h1 className={cn("font-serif text-5xl md:text-6xl lg:text-7xl text-foreground mb-8 leading-[1.1] transition-all duration-1000 delay-100", heroVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8")}>
+                Built on Passion.<br />
+                <span className="text-muted-foreground">Driven by Integrity.</span>
+              </h1>
+              <div className={cn("space-y-6 text-muted-foreground text-lg leading-relaxed transition-all duration-1000 delay-200", heroVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8")}>
+                <p>
+                  We built Forged Motor Cars because the traditional dealership experience is broken.
+                  Long waits, pressure tactics, and inflated prices have no place here.
+                </p>
+                <p>
+                  Every car we sell is hand-selected, transparently priced, and backed by our
+                  personal commitment to your satisfaction. Buying a car should feel as premium as the car itself.
+                </p>
+              </div>
+              <div className={cn("mt-10 transition-all duration-1000 delay-300", heroVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8")}>
+                <Link href="/inventory">
+                  <Button size="lg" className="bg-gold text-gold-foreground hover:bg-gold/90 rounded-none px-8 py-6 text-base group">
+                    View Our Inventory
+                    <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            <div className={cn("relative transition-all duration-1000 delay-500", heroVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-8")}>
+              <div className="aspect-[4/3] bg-card border border-border flex items-center justify-center relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-gold/5 via-transparent to-transparent" />
+                <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-gold/30 via-gold/10 to-transparent" />
+                <div className="absolute bottom-0 right-0 w-1/2 h-px bg-gradient-to-l from-gold/30 via-gold/10 to-transparent" />
+                <span className="font-serif text-[120px] text-gold/10 italic leading-none select-none">F</span>
+              </div>
+              <div className="absolute -bottom-4 -right-4 w-full h-full border border-gold/20 -z-10" />
+              <div className="absolute -top-3 -left-3 w-10 h-10 border-l-2 border-t-2 border-gold" />
+            </div>
           </div>
-          {/* Stats */}
-          <div className="grid grid-cols-2 gap-px bg-line">
-            {[
-              { value: "500+", label: "Vehicles Sold" },
-              { value: "98%", label: "Customer Satisfaction" },
-              { value: "5+", label: "Years in Business" },
-              { value: "Irving", label: "Texas Based" },
-            ].map((stat) => (
-              <div key={stat.label} className="bg-surface p-8">
-                <span className="font-heading text-5xl text-gold block mb-2 font-light">{stat.value}</span>
-                <span className="text-muted font-body text-[10px] tracking-widest uppercase">{stat.label}</span>
+
+          {/* ── Stats ── */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-32 py-16 border-y border-border">
+            {stats.map((stat, i) => (
+              <div key={i} className="text-center">
+                <div className="text-4xl lg:text-5xl font-serif text-gold mb-2">{stat.value}</div>
+                <p className="text-sm text-muted-foreground uppercase tracking-wider">{stat.label}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* Values */}
-      <section className="bg-surface border-b border-line py-20 px-6 lg:px-20">
-        <div className="max-w-[1400px] mx-auto">
-          <p className="text-gold text-xs font-body tracking-widest uppercase mb-2">What We Stand For</p>
-          <h2 className="font-heading text-[clamp(2.5rem,5vw,4rem)] text-cream mb-12">
-            Our <em className="text-gold italic">Values</em>
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-line">
-            {[
-              {
-                num: "01",
-                title: "Transparency",
-                desc: "Every price is fair. Every history is clean. We share everything we know about a vehicle before you ever ask.",
-              },
-              {
-                num: "02",
-                title: "Expertise",
-                desc: "We know luxury vehicles inside and out. You're talking to enthusiasts, not salespeople reading from a script.",
-              },
-              {
-                num: "03",
-                title: "No Pressure",
-                desc: "The right car will sell itself. We believe in letting our inventory speak — and giving you the space to decide.",
-              },
-            ].map((v) => (
-              <div key={v.num} className="bg-bg px-8 py-10">
-                <p className="font-heading text-[60px] leading-none text-gold/10 mb-[-16px]">{v.num}</p>
-                <h3 className="font-heading text-2xl text-cream mb-3">{v.title}</h3>
-                <p className="text-muted font-body text-sm leading-relaxed">{v.desc}</p>
+          {/* ── Values ── */}
+          <div ref={valuesRef} className="mb-32">
+            <div className={cn("text-center mb-16 transition-all duration-1000", valuesVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8")}>
+              <span className="text-gold text-sm tracking-[0.3em] uppercase mb-4 block">What Drives Us</span>
+              <h2 className="font-serif text-4xl lg:text-5xl text-foreground">
+                Our <span className="text-muted-foreground">Values</span>
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-3 gap-8">
+              {values.map((value, i) => (
+                <div key={i}
+                  className={cn("group p-10 bg-card border border-border hover:border-gold/30 transition-all duration-700", valuesVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8")}
+                  style={{ transitionDelay: valuesVisible ? `${i * 150}ms` : "0ms" }}>
+                  <div className="w-16 h-16 bg-gold/10 flex items-center justify-center mb-8 group-hover:bg-gold/20 transition-colors">
+                    <value.icon className="w-8 h-8 text-gold" />
+                  </div>
+                  <h3 className="font-serif text-2xl text-foreground mb-4 group-hover:text-gold transition-colors">{value.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{value.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ── Story quote ── */}
+          <div className="relative">
+            <div className="absolute -top-8 -left-8 w-24 h-24 border border-gold/20" />
+            <div className="bg-card border border-border p-10 lg:p-20 relative">
+              <div className="max-w-3xl mx-auto">
+                <Quote className="w-16 h-16 text-gold/20 mb-8" />
+                <span className="text-gold text-sm tracking-[0.3em] uppercase mb-4 block">Our Story</span>
+                <h2 className="font-serif text-3xl lg:text-4xl text-foreground mb-10">Founded on a Simple Belief</h2>
+                <div className="space-y-6 text-muted-foreground text-lg leading-relaxed">
+                  <p>Forged Motor Cars was born in Irving, Texas from a simple belief: buying a luxury or performance vehicle should be as remarkable as the car itself.</p>
+                  <p>We&apos;ve seen firsthand how the traditional dealership model fails customers — pushy salespeople, hidden fees, and the constant feeling of being taken advantage of. We knew there had to be a better way.</p>
+                  <p>That&apos;s why we built Forged. Every vehicle is personally selected, thoroughly inspected, and honestly priced. We treat every customer like we&apos;d want to be treated — with respect, transparency, and genuine care for finding you the right car.</p>
+                </div>
+                <div className="mt-12 pt-12 border-t border-border">
+                  <p className="text-foreground font-serif text-2xl italic mb-4">&ldquo;The right car, the right price, the right way.&rdquo;</p>
+                  <p className="text-gold text-sm uppercase tracking-wider">— The Forged Team</p>
+                </div>
               </div>
-            ))}
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* CTA */}
-      <section className="bg-bg py-20 px-6 lg:px-20">
-        <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          <div>
-            <h2 className="font-heading text-[clamp(2rem,4vw,3rem)] text-cream mb-2">
-              Ready to find your car?
-            </h2>
-            <p className="text-muted font-body text-sm">
-              Browse our current inventory or let us source exactly what you're looking for.
-            </p>
-          </div>
-          <div className="flex gap-3 flex-shrink-0">
-            <Link href="/inventory"
-              className="bg-gold text-bg font-body text-xs tracking-widest uppercase px-10 py-4 hover:bg-gold-light transition-colors whitespace-nowrap">
-              View Inventory
-            </Link>
-            <Link href="/find-my-car"
-              className="border border-cream/30 text-cream font-body text-xs tracking-widest uppercase px-10 py-4 hover:border-cream transition-colors whitespace-nowrap">
-              Find My Car
-            </Link>
-          </div>
         </div>
       </section>
 
       <Footer />
     </>
-  );
+  )
 }

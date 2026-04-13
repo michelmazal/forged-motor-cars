@@ -1,32 +1,25 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Outfit, Bebas_Neue } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
   style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-  display: "swap",
-});
-
-const bebasNeue = Bebas_Neue({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-bebas",
+  variable: "--font-playfair",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Forged Motor Cars | Hand-Selected Luxury Vehicles",
+  title: "FORGED Motor Cars | Precision Curated. Uncompromised.",
   description:
-    "Hand-selected luxury and performance vehicles. No pressure. No hidden fees. Just the right car, at the right price. Irving, TX.",
+    "Hand-selected exotic and luxury vehicles. No pressure, no hidden fees. Experience automotive excellence at FORGED Motor Cars in Irving, TX.",
 };
 
 export default function RootLayout({
@@ -35,11 +28,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${cormorant.variable} ${outfit.variable} ${bebasNeue.variable}`}
-    >
-      <body>{children}</body>
+    <html lang="en" className={`${inter.variable} ${playfair.variable} bg-background`}>
+      <body className="font-sans antialiased">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
